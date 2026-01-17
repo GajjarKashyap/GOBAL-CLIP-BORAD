@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
+    <style>
+        .admin-layout {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .section {
+            background: rgba(0, 10, 0, 0.6);
+            border: 1px solid var(--primary-color);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.1);
+        }
+
+        h2 {
+            border-bottom: 1px dashed var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Mobile Responsive Tables */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            min-width: 600px;
+            /* Force scroll on small */
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid rgba(0, 255, 0, 0.2);
+        }
+
+        th {
+            color: var(--primary-color);
+            font-weight: bold;
+            text-transform: uppercase;
+            background: rgba(0, 255, 0, 0.1);
+        }
+
+        .ip-badge {
+            font-family: monospace;
+            background: #000;
+            border: 1px solid var(--primary-color);
+            padding: 2px 8px;
+            color: var(--primary-color);
+        }
+
+        .command-center textarea {
+            height: 100px;
+            font-size: 1rem;
+            background: #000;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 10px;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .btn-small {
+            padding: 5px 15px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .status-locked {
+            color: #ff0000;
+            font-weight: bold;
+            animation: blink 1s infinite;
+        }
+
+        .status-active {
+            color: #00ff00;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .status-inactive {
+            color: #555;
+        }
+
+        @media (max-width: 768px) {
+            .admin-layout {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 1rem;
+            }
+
+            /* header styling is inherited from index.css mobile rules */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-mesh"></div>
+
+    <div class="container-fluid">
+        <header class="top-bar">
+            <div class="header-box title-box">
+                <h1>ADMIN DASHBOARD</h1>
+            </div>
+
+            <div class="header-box ip-box" style="justify-content: center; align-items: center;">
+                <a href="/admin/logout" class="btn btn-danger"
+                    style="padding: 10px 30px; font-size: 1rem; border-color: var(--danger-color); color: var(--danger-color);">LOGOUT</a>
+            </div>
+
+            <div class="header-box dev-box">
+                DEV BY KASHAYAP GAJJAR
+            </div>
+        </header>
+
+        <div class="admin-layout">
+
+            <!-- Global Animation Control -->
+            <div class="section">
+                <h2>
+                    GLOBAL ANIMATION
+                    <span id="animStatus" class="{{ 'status-active' if loading_active else 'status-inactive' }}">
+                        {{ '● PLAYING' if loading_active else '○ STOPPED' }}
+                    </span>
+                </h2>
+                <p style="margin-bottom: 1rem; color: #888;">Plays "Developed by Kashyap Gajjar" loop on ALL devices.
+                </p>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="toggleLoading(true)" class="btn btn-primary" style="flex: 1;">▶ PLAY LOOP</button>
+                    <button onclick="toggleLoading(false)" class="btn btn-secondary" style="flex: 1;">⏹ STOP
+                        LOOP</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Command Center</h2>
+                <div class="command-center">
+                    <p style="margin-bottom: 0.5rem;">Message to display on locked screens:</p>
+                    <textarea id="commandMessage" placeholder="ENTER SYSTEM MESSAGE..."></textarea>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button onclick="sendCommand()" class="btn btn-primary" style="flex: 1; min-width: 140px;">
+                            🔒 LOCK SELECTED
+                        </button>
+                        <button onclick="releaseCommand()" class="btn btn-secondary" style="flex: 1; min-width: 140px;">
+                            🔓 RELEASE SELECTED
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Active Devices ({{ connected_ips|length }})</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;"><input type="checkbox" onclick="toggleAll(this)"></th>
+                                <th>IP Address</th>
+                                <th>Last Seen</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deviceTable">
+                            {% for ip, time in connected_ips.items() %}
+                            <tr>
+                                <td><input type="checkbox" class="device-select" value="{{ ip }}"></td>
+                                <td><span class="ip-badge">{{ ip }}</span></td>
+                                <td>{{ time }}</td>
+                                <td>
+                                    {% if ip in active_commands %}
+                                    <span class="status-locked">LOCKED</span>
+                                    {% else %}
+                                    <span style="color: #4ade80;">Online</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if ip in active_commands %}
+                                    <button onclick="unlockIP('{{ ip }}')" class="btn btn-small btn-secondary"
+                                        style="border-color: #ffff00; color: #ffff00;">UNLOCK</button>
+                                    {% endif %}
+
+                                    {% if ip not in blocked_ips %}
+                                    <button onclick="blockIP('{{ ip }}')"
+                                        class="btn btn-small btn-danger">Block</button>
+                                    {% else %}
+                                    <span style="color: var(--danger-color)">Blocked</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Blocked Devices</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>IP Address</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ip in blocked_ips %}
+                            <tr>
+                                <td><span class="ip-badge"
+                                        style="border-color: var(--danger-color); color: var(--danger-color);">{{ ip
+                                        }}</span></td>
+                                <td>
+                                    <button onclick="unblockIP('{{ ip }}')"
+                                        class="btn btn-small btn-secondary">Unblock</button>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="2"
+                                    style="text-align:center; color: var(--text-color); opacity: 0.5; padding: 2rem;">No
+                                    blocked devices</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function toggleAll(source) {
+            checkboxes = document.getElementsByClassName('device-select');
+            for (var i = 0, n = checkboxes.length; i < n; i++) {
+                checkboxes[i].checked = source.checked;
+            }
+        }
+
+        function getSelectedIPs() {
+            const checkboxes = document.getElementsByClassName('device-select');
+            const ips = [];
+            for (let box of checkboxes) {
+                if (box.checked) ips.push(box.value);
+            }
+            return ips;
+        }
+
+        async function toggleLoading(active) {
+            await fetch('/api/admin/loading', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ active: active })
+            });
+            location.reload();
+        }
+
+        async function sendCommand() {
+            const ips = getSelectedIPs();
+            const message = document.getElementById('commandMessage').value;
+
+            if (ips.length === 0) {
+                alert('Select devices first!');
+                return;
+            }
+
+            await fetch('/api/admin/command', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ips, message })
+            });
+            alert('Command Sent! Screens locked.');
+            location.reload();
+        }
+
+        async function releaseCommand() {
+            const ips = getSelectedIPs();
+
+            if (ips.length === 0) {
+                alert('Select devices first!');
+                return;
+            }
+
+            await fetch('/api/admin/release', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ips })
+            });
+            alert('Devices Released.');
+            location.reload();
+        }
+
+        async function unlockIP(ip) {
+            await fetch('/api/admin/release', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ips: [ip] })
+            });
+            location.reload();
+        }
+
+        async function blockIP(ip) {
+            if (!confirm('Block ' + ip + '?')) return;
+            await fetch('/api/block_ip', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ip: ip })
+            });
+            location.reload();
+        }
+
+        async function unblockIP(ip) {
+            await fetch('/api/unblock_ip', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ip: ip })
+            });
+            location.reload();
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/loading.js') }}"></script>
+</body>
+
+</html>

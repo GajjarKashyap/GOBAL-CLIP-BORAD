@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+    <!-- <link rel="stylesheet" href="{{ url_for('static', filename='css/watermark.css') }}"> -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
+    <style>
+        .login-box {
+            background: var(--glass-bg);
+            padding: 3rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin: 20px 0;
+            background: var(--input-bg);
+            border: 1px solid var(--secondary-color);
+            color: white;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .error {
+            color: var(--danger-color);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- <div class="watermark">...</div> -->
+    <div class="background-mesh"></div>
+    <div class="login-box">
+        <h2>Admin Access</h2>
+        <div class="dev-watermark" style="margin-bottom: 1rem; font-size: 0.8rem;">DEVELOPED BY KASHAYAP GAJJAR - v1.2
+        </div>
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        <form method="POST">
+            <input type="password" name="password" placeholder="Enter PIN" autofocus>
+            <button type="submit" class="btn btn-primary" style="width: 100%">Unlock</button>
+        </form>
+    </div>
+    <script src="{{ url_for('static', filename='js/loading.js') }}"></script>
+</body>
+
+</html>

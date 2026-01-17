@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Clipboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
+</head>
+
+<body>
+    <div class="background-mesh"></div>
+
+    <div class="container-fluid">
+        <!-- New 3-Column Header based on Sketch -->
+        <header class="top-bar">
+            <div class="header-box title-box">
+                <h1>GLOBAL CLIPBOARD</h1>
+            </div>
+
+            <div class="header-box ip-box">
+                <span class="label">DEVICE IP:</span>
+                <span class="value">{{ client_ip }}</span>
+            </div>
+
+            <div class="header-box dev-box">
+                DEV BY KASHAYAP GAJJAR
+            </div>
+        </header>
+
+        <main>
+            <form id="clipboardForm" action="/" method="POST">
+
+                <!-- Split Layout: Textarea Left, Buttons Right -->
+                <div class="main-layout">
+
+                    <!-- Left: Text Area -->
+                    <div class="text-section">
+                        <textarea id="user_pasted_data" name="user_pasted_data" placeholder="WELCOME..."
+                            spellcheck="false">{{ text_inside }}</textarea>
+                        <div id="statusMessage" class="status-message"></div>
+                    </div>
+
+                    <!-- Right: Vertical Buttons -->
+                    <div class="controls-sidebar">
+                        <button type="submit" id="saveBtn" class="btn btn-primary">
+                            SAVE
+                        </button>
+                        <button type="button" id="copyBtn" class="btn btn-secondary">
+                            COPY
+                        </button>
+                        <button type="button" id="clearBtn" class="btn btn-danger">
+                            CLEAR
+                        </button>
+                        <div class="spacer"></div>
+                        <!-- Navigation to Chat -->
+                        <a href="/message" class="btn btn-chat">
+                            CHAT
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/loading.js') }}"></script>
+</body>
+
+</html>
